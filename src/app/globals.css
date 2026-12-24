@@ -355,7 +355,7 @@ span.el-take {
 .el-home {
   --plan-h: clamp(
     400px,
-    min(calc(100svh - var(--el-head) - 182px), 45vw),
+    min(calc(100svh - var(--el-head) - 174px), 45.6vw),
     900px
   );
   --ratio: 2;
