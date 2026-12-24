@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
+    "src/server/db/schema.ts": "128550f37a7d0d65338b1bf43f7d0279ae7e7ee67a5260e132ac7e477d85c401",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -2215,6 +2215,178 @@
       ]
     },
     {
+      "name": "room_products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "room_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "room_products_room_id_rooms_id_fk",
+          "columns": [
+            "room_id"
+          ],
+          "targetTable": "rooms",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "room_products_product_id_products_id_fk",
+          "columns": [
+            "product_id"
+          ],
+          "targetTable": "products",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "room_products_uq",
+          "unique": true,
+          "columns": [
+            "room_id",
+            "product_id"
+          ]
+        },
+        {
+          "name": "room_products_product_idx",
+          "unique": false,
+          "columns": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rooms",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "cover",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "phone_cover",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "spots",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "photos",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "rooms_slug_uq",
+          "unique": true,
+          "columns": [
+            "slug"
+          ]
+        },
+        {
+          "name": "rooms_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "position"
+          ]
+        },
+        {
+          "name": "rooms_admin_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "position"
+          ]
+        }
+      ]
+    },
+    {
       "name": "shipments",
       "columns": [
         {
@@ -2566,6 +2738,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/about/page.tsx",
+      "path": "/about",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(top-level)/account/page.tsx",
       "path": "/account",
       "intercepted": false
@@ -2626,12 +2803,17 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(admin)/admin/(dashboard)/rooms/page.tsx",
+      "path": "/admin/rooms",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(admin)/admin/(dashboard)/settings/page.tsx",
       "path": "/admin/settings",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/(top-level)/cart/page.tsx",
+      "file": "src/app/(app)/(detail)/cart/page.tsx",
       "path": "/cart",
       "intercepted": false
     },
@@ -2663,6 +2845,16 @@
     {
       "file": "src/app/(app)/(detail)/products/[id]/page.tsx",
       "path": "/products/[id]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/rooms/page.tsx",
+      "path": "/rooms",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/rooms/[id]/page.tsx",
+      "path": "/rooms/[id]",
       "intercepted": false
     },
     {

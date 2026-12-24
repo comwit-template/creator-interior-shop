@@ -31,9 +31,10 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
-  opening hours and business details in `src/lib/shop-info.ts`.
+- Until then, change rooms and the spots on their photos in `src/lib/sample-shop/rooms.ts`,
+  products, detail pages, home sections and the introduction in
+  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name, opening
+  hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -43,14 +44,14 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 내 인테리어 상점에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 이름이나 채널 이름:
+  > 인스타그램·유튜브 주소:
+  > 보여 줄 방:
+  > 파는 물건과 크기, 가격:
+  > 배송비와 교환·반품 기준:
+  > 사업자 정보:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,9 +272,28 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+Rooms are the centre of this shop. Rules and types live in `src/lib/commerce/room.ts`,
+the tables are `rooms` and `room_products`, the admin page is `admin/page/rooms`.
+
+- The home opens with the film (`home/film.tsx`): the first six active rooms by `position`,
+  the middle cell playing. Its goods row shows the first four goods of that room.
+- `/rooms/[id]` is "보면서 담기" (`room-detail/`). Each step has a start second (`at`), text,
+  a 9:16 photo and `productIds`. Goods come from the steps in order of appearance; products that
+  are no longer on sale drop out of both (`withGoods`).
+- `video` takes a YouTube address or an https mp4/webm (`videoSource`). Empty means the step
+  photos play in the same place. A video loads only after the visitor presses play, and the
+  playing time picks the step (`stepAt`). Never invent a video address, views or subscribers.
+- "집에 있어요" is kept in the visitor's browser (`state/rooms`, key `rooms:have`) and applies to
+  every room. "한 번에 담기" adds what is left, one each, and leaves the cart's own quantities.
+- `products.detail.sponsor` is the paid or gifted notice. It must stay visible beside the
+  product name on cards, the film, the room and the detail page.
+- Food products keep origin, allergens and storage as facts the seller fills in. No health claims.
+
+Change the calculations only together with `tests/room.test.ts`.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): sponsor, scenes,
+swatches, facts, table, notice. The introduction (`about`), table banner and home sections live in
+the home document (`src/lib/storefront.ts`). Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

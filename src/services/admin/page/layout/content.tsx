@@ -5,6 +5,7 @@ import {
   UserRoundCog,
   Package,
   Boxes,
+  Armchair,
   ShoppingBag,
   MessageSquare,
   CreditCard,
@@ -23,6 +24,7 @@ const navGroups: AdminNavGroup[] = [
     label: "운영",
     items: [
       { label: "대시보드", href: adminRoutes.dashboard, icon: LayoutDashboard },
+      { label: "방", href: adminRoutes.rooms, icon: Armchair },
       { label: "상품과 SKU", href: adminRoutes.products, icon: Package },
       { label: "재고", href: adminRoutes.inventory, icon: Boxes },
       { label: "주문과 배송", href: adminRoutes.orders, icon: ShoppingBag },

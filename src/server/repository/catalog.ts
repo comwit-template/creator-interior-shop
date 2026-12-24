@@ -122,6 +122,41 @@ export async function findById(id: string, publicOnly = false) {
     .orderBy(asc(skus.price), asc(skus.code));
   return { ...product, skus: variants };
 }
+/** 판매 중인 상품을 한 번에 읽는다. 없거나 내린 상품은 빠진다. */
+export async function findActiveByIds(ids: string[]) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return [];
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(products)
+    .where(
+      and(
+        inArray(products.id, unique),
+        isNull(products.deletedAt),
+        eq(products.status, "active"),
+      ),
+    );
+  if (!rows.length) return [];
+  const variants = await db
+    .select()
+    .from(skus)
+    .where(
+      and(
+        inArray(
+          skus.productId,
+          rows.map((row) => row.id),
+        ),
+        isNull(skus.deletedAt),
+        eq(skus.active, true),
+      ),
+    )
+    .orderBy(asc(skus.price), asc(skus.code));
+  return rows.map((row) => ({
+    ...row,
+    skus: variants.filter((sku) => sku.productId === row.id),
+  }));
+}
 export async function save(input: ProductInput, actorId: string) {
   const db = await getDb();
   return atomic(async (tx, add) => {
@@ -299,8 +334,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
-    } else
-      add(tx.insert(categories).values({ id, ...data, ...stamp() }));
+    } else add(tx.insert(categories).values({ id, ...data, ...stamp() }));
     add(audit(tx, actorId, "category.saved", id));
     return id;
   });

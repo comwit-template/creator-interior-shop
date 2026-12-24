@@ -1,4 +1,5 @@
 "use client";
+import { commerceText } from "@/lib/ui-text";
 import { useOrders } from "@/services/app/state/orders";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
@@ -27,10 +28,9 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
   return (
     <main className="shop-section">
       <h1 className="shop-page-title">주문 상세</h1>
-      <p>
+      <p className="mb-6">
         {order.number} · {order.createdLabel}
-      </p>
-      <p className="mt-3">
+        <br />
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
       <ul className="shop-cart-list">
@@ -48,25 +48,23 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <div>
               <h2>{item.name}</h2>
               <p>
-                {item.optionLabel} · {item.quantity}개
+                {item.optionLabel !== commerceText.defaultOption &&
+                  `${item.optionLabel} · `}
+                {item.quantity}개
               </p>
               <strong>{item.priceLabel}</strong>
             </div>
           </li>
         ))}
       </ul>
-      <dl className="my-8 grid gap-3">
+      <dl className="el-sum">
         <div>
-          <dt>상품 금액</dt>
+          <dt>상품</dt>
           <dd>{order.subtotalLabel}</dd>
         </div>
         <div>
           <dt>배송비</dt>
           <dd>{order.shippingLabel}</dd>
-        </div>
-        <div>
-          <dt>총 결제금액</dt>
-          <dd>{order.totalLabel}</dd>
         </div>
         <div>
           <dt>배송지</dt>
@@ -83,6 +81,10 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             </dd>
           </div>
         )}
+        <div>
+          <dt>모두</dt>
+          <dd>{order.totalLabel}</dd>
+        </div>
       </dl>
       {state.error && <Alert tone="destructive">{state.error}</Alert>}
       {order.paymentStatus === "unpaid" && order.status !== "cancelled" && (

@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름, 한 줄, 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Latin;
+    src: url("../../node_modules/@fontsource-variable/josefin-sans/files/josefin-sans-latin-wght-normal.woff2");
+    font-weight: 100 700;
+  }
+  @font-face {
+    font-family: Pretendard;
+    src: url("../../src/app/fonts/PretendardVariable.woff2");
+    font-weight: 45 920;
+  }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    color: #17305f;
+  }
+  h1 {
+    position: absolute;
+    left: 48px;
+    top: 44px;
+    margin: 0;
+    font: 300 92px/1 Latin;
+    letter-spacing: -0.035em;
+    word-spacing: -0.08em;
+  }
+  p {
+    position: absolute;
+    right: 48px;
+    top: 76px;
+    margin: 0;
+    font: 500 25px Pretendard;
+    letter-spacing: -0.02em;
+  }
+  img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1200px;
+    height: 474px;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+</style>
+<img src="../../public/sample/room-living.webp" />
+<h1>Elm Row</h1>
+<p>방 사진에서 눌러 담는 인테리어 상점</p>

@@ -169,12 +169,16 @@ export const sampleStore = {
     createdLabel: product.createdLabel,
   })),
   categories: sampleData.categories,
+  rooms: sampleData.rooms.map(({ goods: _goods, ...room }) => room),
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    about: sampleData.home.about,
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
   },
   cart: {},
 };

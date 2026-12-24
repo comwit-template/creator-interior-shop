@@ -58,6 +58,46 @@ export const products = sqliteTable(
   ],
 );
 
+/** 방. 사진 위에서 누르는 자리는 `spots` 에 있고, `room_products` 는 상품에서 방을 찾는 길이다. */
+export const rooms = sqliteTable(
+  "rooms",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    status: text("status", { enum: ["draft", "active"] })
+      .notNull()
+      .default("draft"),
+    position: integer("position").notNull().default(0),
+    cover: text("cover").notNull(),
+    phoneCover: text("phone_cover"),
+    spots: text("spots").notNull().default("[]"),
+    photos: text("photos").notNull().default("[]"),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("rooms_slug_uq").on(t.slug),
+    index("rooms_list_idx").on(t.deletedAt, t.status, t.position),
+    index("rooms_admin_idx").on(t.deletedAt, t.position),
+  ],
+);
+export const roomProducts = sqliteTable(
+  "room_products",
+  {
+    id: id(),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => rooms.id),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+  },
+  (t) => [
+    uniqueIndex("room_products_uq").on(t.roomId, t.productId),
+    index("room_products_product_idx").on(t.productId),
+  ],
+);
 export const skus = sqliteTable(
   "skus",
   {

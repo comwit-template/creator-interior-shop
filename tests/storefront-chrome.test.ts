@@ -28,6 +28,9 @@ vi.mock("@/services/app/state/user", () => ({
   useUser: Object.assign(() => null, { hydrate() {} }),
 }));
 vi.mock("@/services/app/state/cart", () => ({ useCart: () => ({}) }));
+vi.mock("@/services/app/state/rooms", () => ({
+  useRooms: () => ({ data: [] }),
+}));
 vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: () => ({ data: { name: "Store" }, detail: { data: product } }),
 }));
@@ -74,8 +77,9 @@ it("moves the store header with the tab group and leaves a single reveal bar on 
   const html = detail();
   expect(html.match(/data-slot="app-bar"/g)).toHaveLength(1);
   expect(html).toContain('data-behavior="reveal"');
-  expect(html).toMatch(/<\/section><div class="shop-buy-bar">/);
-  expect(html).toContain("옵션 선택");
+  expect(html).toMatch(/<\/section><\/div><div class="shop-buy-bar">/);
+  // 견본 상품은 옵션이 하나라 고를 것이 없다.
+  expect(html).toMatch(/shop-buy-bar.*구매하기/);
 });
 
 it("keeps desktop navigation and inline purchase options without mobile controls", () => {

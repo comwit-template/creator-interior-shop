@@ -4,28 +4,39 @@ import {
   formatPriceRange,
   type CategoryView,
   type ProductView,
+  type RoomView,
   type SkuOption,
+  withGoods,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
 import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
+import type { RoomsAPI } from "@/services/app/api/rooms";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
+import { rooms as plans } from "./rooms";
 import {
+  about,
   banners,
   categories as groups,
   detailNotice,
   items,
-  pictureSizes,
+  pictureSize,
   sections,
+  thumbOf,
   type SampleItem,
 } from "./items";
 
 const STOCK = 20;
 const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
-  return { url: address(file), width, height };
+  const [width, height] = pictureSize(file);
+  return {
+    url: address(file),
+    width,
+    height,
+    thumb: address(thumbOf(file)),
+  };
 }
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
@@ -47,13 +58,14 @@ const products: ProductView[] = items.map((item) => {
   const skus = combine(item.options).map((options, index) => {
     const key = options.map((option) => option.value).join("/");
     const available = item.soldOut?.includes(key) ? 0 : STOCK;
+    const price = Array.isArray(item.price) ? item.price[index] : item.price;
     return {
       id: `${item.id}-${index + 1}`,
       code: `${item.id}-${index + 1}`,
       options,
       optionLabel: formatOptions(options),
-      price: item.price,
-      priceLabel: formatMoney(item.price),
+      price,
+      priceLabel: formatMoney(price),
       onHand: available,
       reserved: 0,
       available,
@@ -70,6 +82,8 @@ const products: ProductView[] = items.map((item) => {
     statusLabel: "판매 중",
     images: item.images.map(picture),
     detail: {
+      sponsor: item.sponsor ?? "",
+      note: item.note ?? "",
       scenes: (item.scenes ?? []).map((scene) => ({
         ...scene,
         image: picture(scene.image),
@@ -88,35 +102,73 @@ const products: ProductView[] = items.map((item) => {
   };
 });
 const productById = new Map(products.map((product) => [product.id, product]));
+const pick = (ids: string[]) => ids.flatMap((id) => productById.get(id) ?? []);
 
 const home: StorefrontView = {
   name: shopInfo.name,
   categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
+  banners: banners.map(({ image, mobileImage, ...banner }) => ({
+    ...banner,
     image: picture(image),
-    alt: title,
-    title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
+    ...(mobileImage ? { mobileImage: picture(mobileImage) } : {}),
+    alt: banner.title,
     enabled: true,
   })),
+  about: { ...about, images: about.images.map(picture) },
   collections: sections.map(({ title, image, items }) => ({
     title,
     ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
+    products: pick(items),
   })),
 };
 
+const rooms: RoomView[] = plans.map((plan, position) =>
+  withGoods(
+    {
+      id: plan.id,
+      slug: plan.id,
+      title: plan.title,
+      summary: plan.summary,
+      status: "active",
+      position,
+      cover: picture(`room-${plan.id}.webp`),
+      phoneCover: picture(`room-${plan.id}-phone.webp`),
+      spots: plan.spots.map(([productId, x, y, phoneX, phoneY]) => ({
+        productId,
+        x,
+        y,
+        phoneX,
+        phoneY,
+      })),
+      photos: plan.photos.map(picture),
+    },
+    productById,
+  ),
+);
+
 /** 화면, 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
-export const sampleData = { products, categories, home };
+export const sampleData = { products, categories, home, rooms };
 
 export const sampleStorefront: StorefrontAPI = {
   find: async () => structuredClone(home),
+};
+
+export const sampleRooms: RoomsAPI = {
+  find: async (id) =>
+    structuredClone(rooms.find((room) => room.id === id) ?? null),
+  findAll: async ({ page, limit }) => ({
+    items: structuredClone(rooms.slice((page - 1) * limit, page * limit)),
+    page,
+    limit,
+    total: rooms.length,
+    totalPages: Math.ceil(rooms.length / limit),
+  }),
+  findByProduct: async (productId) =>
+    structuredClone(
+      rooms
+        .filter(({ goods }) => goods.some((good) => good.id === productId))
+        .slice(0, 6),
+    ),
 };
 
 const compact = (text: string) =>

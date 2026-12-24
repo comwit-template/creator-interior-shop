@@ -3,6 +3,7 @@ import type { ImageAsset } from "../../src/lib/image";
 import { sampleData } from "../../src/lib/sample-shop";
 import {
   catalogRepository,
+  roomRepository,
   storefrontRepository,
 } from "../../src/server/repository";
 
@@ -10,21 +11,30 @@ export const SEED_OWNER = "sample-seed";
 
 /** 견본 상점이 쓰는 사진 파일. 키는 `/sample/mug.svg` 같은 화면 주소다. */
 export function samplePhotos(): Record<string, string> {
-  const { products, categories, home } = sampleData;
+  const { products, categories, home, rooms } = sampleData;
   const images = [
     ...products.flatMap(({ images, detail }) => [
       ...images,
       ...detail.scenes.map((scene) => scene.image),
     ]),
     ...categories.flatMap((category) => category.image ?? []),
-    ...home.banners.map((banner) => banner.image),
+    ...home.banners.flatMap((banner) => [
+      banner.image,
+      ...(banner.mobileImage ? [banner.mobileImage] : []),
+    ]),
+    ...home.about.images,
     ...home.collections.flatMap((section) => section.image ?? []),
+    ...rooms.flatMap(({ cover, phoneCover, photos }) => [
+      cover,
+      ...(phoneCover ? [phoneCover] : []),
+      ...photos,
+    ]),
   ];
   return Object.fromEntries(images.map(({ url }) => [url, "public" + url]));
 }
 
 /**
- * 견본 카테고리·상품·상세페이지·재고·홈 진열을 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
+ * 견본 카테고리·상품·상세페이지·재고·방·홈 진열을 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
  * 이미 있는 카테고리와 상품, 저장한 홈 진열은 덮지 않는다.
  */
 export async function seedCatalog(photos: Record<string, ImageAsset>) {
@@ -108,28 +118,59 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
     }
   }
 
+  // 이미 있는 방은 덮지 않는다. 순서는 견본에 적은 대로 넣는다.
+  const roomSlugs = new Set<string>();
+  for (let page = 1; ; page++) {
+    const saved = await roomRepository.findAll(
+      { search: "", status: "" },
+      { page, limit: 100 },
+    );
+    for (const { slug } of saved.items) roomSlugs.add(slug);
+    if (page >= saved.totalPages) break;
+  }
+  let roomsAdded = 0;
+  for (const { id: _id, goods: _goods, ...room } of sampleData.rooms) {
+    if (roomSlugs.has(room.slug)) continue;
+    await roomRepository.save(
+      {
+        ...room,
+        cover: uploaded(room.cover),
+        phoneCover: room.phoneCover && uploaded(room.phoneCover),
+        photos: room.photos.map(uploaded),
+        spots: room.spots.map((spot) => ({
+          ...spot,
+          productId: productIds.get(spot.productId)!,
+        })),
+      },
+      SEED_OWNER,
+    );
+    roomsAdded += 1;
+  }
+
   const homeKept = Boolean(await storefrontRepository.find());
+  // 견본 주소의 카테고리와 상품은 slug 이므로 저장된 id 로 바꾼다.
+  const link = (href: string) =>
+    href
+      .replace(/(?<=\?category=).+$/, (slug) => categoryIds.get(slug) ?? slug)
+      .replace(/(?<=^\/products\/).+$/, (slug) => productIds.get(slug) ?? slug);
+  const saved = (products: { slug: string }[]) =>
+    products.flatMap((product) => productIds.get(product.slug) ?? []);
   if (!homeKept)
     await storefrontRepository.save({
       banners: home.banners.map((banner) => ({
         ...banner,
         image: uploaded(banner.image),
-        // 견본 주소의 카테고리와 상품은 slug 이므로 저장된 id 로 바꾼다.
-        href: banner.href
-          .replace(
-            /(?<=\?category=).+$/,
-            (slug) => categoryIds.get(slug) ?? slug,
-          )
-          .replace(
-            /(?<=^\/products\/).+$/,
-            (slug) => productIds.get(slug) ?? slug,
-          ),
+        ...(banner.mobileImage
+          ? { mobileImage: uploaded(banner.mobileImage) }
+          : {}),
+        href: link(banner.href),
       })),
+      about: { ...home.about, images: home.about.images.map(uploaded) },
       collections: home.collections.map(({ title, image, products }) => ({
         title,
         ...(image ? { image: uploaded(image) } : {}),
-        productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
+        productIds: saved(products),
       })),
     });
-  return { added, homeKept };
+  return { added, roomsAdded, homeKept };
 }

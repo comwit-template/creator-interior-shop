@@ -26,6 +26,7 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
     Object.assign(data, {
       products: [],
       categories: [],
+      rooms: [],
       orders: [],
       payments: [],
       customers: [],

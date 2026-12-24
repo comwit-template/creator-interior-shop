@@ -14,6 +14,8 @@ import {
   type PaymentView,
   type Address,
   type SkuOption,
+  withGoods,
+  type RoomView,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
 import type {
@@ -22,8 +24,9 @@ import type {
   skus,
   orders,
   payments,
+  rooms,
 } from "@/server/db/schema";
-import type { orderRepository } from "@/server/repository";
+import { catalogRepository, type orderRepository } from "@/server/repository";
 
 const labels: Record<string, string> = {
   draft: "초안",
@@ -114,6 +117,36 @@ export function presentProduct(
     createdLabel: kstCompactDateTime(product.createdAt),
   };
 }
+const parseRoom = (
+  room: typeof rooms.$inferSelect,
+): Omit<RoomView, "goods"> => ({
+  id: room.id,
+  slug: room.slug,
+  title: room.title,
+  summary: room.summary,
+  status: room.status,
+  position: room.position,
+  cover: JSON.parse(room.cover),
+  ...(room.phoneCover ? { phoneCover: JSON.parse(room.phoneCover) } : {}),
+  spots: JSON.parse(room.spots),
+  photos: JSON.parse(room.photos),
+});
+/** 방 여러 개에 지금 파는 상품을 한 번의 조회로 붙인다. */
+export async function presentRooms(
+  rows: (typeof rooms.$inferSelect)[],
+): Promise<RoomView[]> {
+  const parsed = rows.map(parseRoom);
+  const found = await catalogRepository.findActiveByIds(
+    parsed.flatMap((room) => room.spots.map((spot) => spot.productId)),
+  );
+  const products = new Map(
+    found.map((product) => [product.id, presentProduct(product)]),
+  );
+  return parsed.map((room) => withGoods(room, products));
+}
+/** 관리자 수정 화면용. 내린 상품도 자리에 그대로 남긴다. */
+export const presentRoomDraft = (room: typeof rooms.$inferSelect) =>
+  parseRoom(room);
 export function presentOrder(order: typeof orders.$inferSelect): OrderSummary {
   return {
     id: order.id,
