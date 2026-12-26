@@ -44,10 +44,10 @@ export const TakeAll: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const count = room.spots.length;
-    await canvas.findByText(`${room.title} ${count}개 전부`);
+    await canvas.findByText(`${room.title} ${count}종 각 1개`);
     await userEvent.click(canvas.getByRole("button", { name: "모두 담기" }));
     await waitFor(() => expect(cart.setQuantity).toHaveBeenCalledTimes(count));
-    await canvas.findByText(`${room.title}에서 ${count}개`);
+    await canvas.findByText(`${room.title}에서 담은 ${count}개`);
     await canvas.findByRole("link", { name: "장바구니 보기" });
   },
 };

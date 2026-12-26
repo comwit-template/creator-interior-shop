@@ -93,10 +93,10 @@ export default function ProductDetail({
           <p className="shop-price">{product.priceLabel}</p>
           <p className="shop-description">{product.description}</p>
           {product.detail.note && (
-            <blockquote className="el-note-quote">
+            <aside className="el-note-quote">
               <b>{text.note}</b>
               <p>{product.detail.note}</p>
-            </blockquote>
+            </aside>
           )}
           {!isMobile && purchase}
         </section>

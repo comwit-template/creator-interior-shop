@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { formatMoney, pictured, type RoomView } from "@/lib/commerce";
+import { formatMoney, type RoomView } from "@/lib/commerce";
+import { GoodRow } from "./good-row";
+import { Button } from "@/lib/components/ui/button";
 import { goodSize, TakeButton } from "./room-plan";
 import type { RoomCart } from "./use-room-cart";
 
@@ -16,12 +18,25 @@ export function RoomShelf({
   open: string | null;
   onOpen(productId: string | null): void;
 }) {
+  const selected = room.goods.find((good) => good.id === cart.selected);
+  if (selected)
+    return (
+      <div className="el-selection">
+        <ul>
+          <GoodRow good={selected} cart={cart} />
+        </ul>
+        <Button size="none" variant="plain" onClick={() => cart.select(null)}>
+          {room.title} 상품 목록 보기
+        </Button>
+      </div>
+    );
   return (
     <ul className="el-shelf" aria-label={`${room.title}에 놓인 물건`}>
       {room.goods.map((good) => {
         const taken = cart.taken.has(good.id);
-        const sku = pictured(good);
-        const size = goodSize(good);
+        const sku = cart.option(good);
+        const image = sku?.photo ?? good.image;
+        const size = goodSize(good, sku);
         return (
           <li
             key={good.id}
@@ -33,16 +48,16 @@ export function RoomShelf({
               pointerType === "mouse" && onOpen(null)
             }
           >
-            {good.image && (
+            {image && (
               <Link
                 href={`/products/${good.id}`}
                 aria-hidden="true"
                 tabIndex={-1}
               >
                 <img
-                  src={good.image.thumb ?? good.image.url}
-                  width={good.image.width}
-                  height={good.image.height}
+                  src={image.thumb ?? image.url}
+                  width={image.width}
+                  height={image.height}
                   alt=""
                 />
               </Link>

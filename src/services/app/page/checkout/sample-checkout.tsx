@@ -20,17 +20,18 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   if (!cart.data) return null;
   if (!cart.data.items.length)
     return (
       <main className="el-panel">
-        <h1 className="shop-page-title">주문서</h1>
+        <h1 className="shop-page-title">견본 주문서</h1>
         <div className="shop-empty">
-          <p>담은 것이 없어요.</p>
+          <p>장바구니가 비어 있습니다.</p>
           <Button asChild>
             <Link href="/rooms">방 보러 가기</Link>
           </Button>
@@ -42,7 +43,7 @@ export function SampleCheckout() {
       <Link href="/cart" className="el-link el-back">
         {text.cart}로 돌아가기
       </Link>
-      <h1 className="shop-page-title">주문서</h1>
+      <h1 className="shop-page-title">견본 주문서</h1>
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <form
         className="el-form"
@@ -54,7 +55,11 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p className="el-note">
+          {text.sampleOrder} 배송지와 연락처는 입력하지 않아도 됩니다. 입력한
+          정보는 저장하지 않습니다.
+        </p>
         <AddressFields />
         <Button
           className="el-wide"
@@ -65,9 +70,7 @@ export function SampleCheckout() {
         >
           {cart.data.totalLabel} 견본 주문하기
         </Button>
-        <p className="el-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
-        </p>
+        {error && <p role="alert">{error}</p>}
       </form>
     </main>
   );

@@ -7,7 +7,8 @@ import { storefrontText as text } from "@/lib/ui-text";
 /** 방 하나. 넓은 화면에서는 가로 사진, 휴대폰에서는 세로 사진이 나온다. */
 export function RoomCard({ room }: { room: RoomView }) {
   const { cover, phoneCover, goods } = room;
-  const total = goods.reduce(
+  const available = goods.filter((good) => pictured(good));
+  const total = available.reduce(
     (sum, good) => sum + (pictured(good)?.price ?? 0),
     0,
   );
@@ -31,9 +32,14 @@ export function RoomCard({ room }: { room: RoomView }) {
         />
       </picture>
       <b>{room.title}</b>
-      {goods.length > 0 && (
+      {available.length > 0 && (
         <small>
-          물건 {goods.length}개 · {formatMoney(total)}
+          {available.length}종 각 1개 · {formatMoney(total)}
+          {available.some((good) =>
+            good.skus.some(
+              (sku) => sku.buyable && sku.price !== pictured(good)?.price,
+            ),
+          ) && "부터"}
         </small>
       )}
     </Link>

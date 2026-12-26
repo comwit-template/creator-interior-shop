@@ -66,8 +66,8 @@ export function DetailEditor({
         />
       </TextField>
       <TextField
-        label="써 본 말"
-        helperText="직접 써 본 느낌을 적어 주세요. 상품 설명 아래에 나옵니다."
+        label="고르기 전에"
+        helperText="크기나 옵션을 비교할 때 필요한 내용을 적어 주세요. 상품 설명 아래에 나옵니다."
       >
         <Textarea
           rows={3}

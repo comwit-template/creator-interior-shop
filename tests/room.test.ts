@@ -61,6 +61,15 @@ it("adds up only what this room has in the cart and offers the rest", () => {
   expect(some.left.map(({ sku }) => sku.id)).toEqual(["lamp-2"]);
 });
 
+it("uses selected options for the room total and skips items already added", () => {
+  const goods = [good("rug", true, true), good("lamp", false, true)];
+  const choices = { rug: "rug-2", lamp: "lamp-1" };
+  const empty = roomCart(goods, [], choices);
+  expect(empty.leftTotal).toBe(4000);
+  expect(empty.left.map((item) => item.sku.id)).toEqual(["rug-2", "lamp-2"]);
+  expect(roomCart(goods, [line("rug", 1, 2)], choices).leftTotal).toBe(2000);
+});
+
 it("keeps every spot next to its own product when something is not on sale", () => {
   const [{ goods: _goods, ...room }] = rooms;
   const [, second] = room.spots;

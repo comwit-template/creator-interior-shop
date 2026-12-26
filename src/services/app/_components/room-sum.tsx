@@ -13,7 +13,9 @@ export function RoomSum({ title, cart }: { title: string; cart: RoomCart }) {
     <div className="el-sum-bar">
       <p role="status">
         <span>
-          {count ? `${title}에서 ${count}개` : `${title} ${left.length}개 전부`}
+          {count
+            ? `${title}에서 담은 ${count}개`
+            : `${title} ${left.length}종 각 1개`}
         </span>
         <b>{formatMoney(count ? total : leftTotal)}</b>
         {cart.error && <em>{cart.error}</em>}
@@ -38,7 +40,7 @@ export function RoomSum({ title, cart }: { title: string; cart: RoomCart }) {
               disabled={cart.busy}
               onClick={() => void cart.takeAll()}
             >
-              {count ? `남은 ${left.length}개 담기` : text.takeAll}
+              {count ? `남은 ${left.length}종 담기` : text.takeAll}
             </Button>
           )}
         </>

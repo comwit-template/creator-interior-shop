@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { useMobile } from "@comwit/ui";
+
 import type { RoomView } from "@/lib/commerce";
 import { keepPreviousKey } from "@/lib/state";
 import { storefrontText as text } from "@/lib/ui-text";
@@ -12,9 +12,9 @@ import { RoomSum } from "@/services/app/_components/room-sum";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { useRoomCart } from "@/services/app/_components/use-room-cart";
 import { ROOMS_FIRST, useRooms } from "@/services/app/state/rooms";
-import { GoodRow } from "./good-row";
+import { GoodRow } from "@/services/app/_components/good-row";
 
-/** 방 하나. 사진에서 누르거나 옆의 목록에서 옵션과 수량을 골라 담고, 방의 합계를 본다. */
+/** 방 하나. 사진에서 고른 상품을 목록 맨 앞에 놓고, 방의 합계를 본다. */
 export default function RoomDetail({ roomId }: { roomId: string | undefined }) {
   const detail = useRooms((s) => s.detail.suspend(roomId ?? keepPreviousKey));
   const room = detail.data;
@@ -32,13 +32,14 @@ export default function RoomDetail({ roomId }: { roomId: string | undefined }) {
 }
 
 function Room({ room }: { room: RoomView }) {
-  const { isMobile } = useMobile();
   const { open, actions } = useRooms((s) => ({
     open: s.pointed,
     actions: s.actions,
   }));
   const cart = useRoomCart(room.goods);
-  const sum = <RoomSum title={room.title} cart={cart} />;
+  const goods = room.goods.toSorted(
+    (a, b) => Number(b.id === cart.selected) - Number(a.id === cart.selected),
+  );
   return (
     <main className="el-room-page">
       <div className="el-room-top">
@@ -50,7 +51,7 @@ function Room({ room }: { room: RoomView }) {
           first
         />
       </div>
-      <div className="el-room-body">
+      <div className="el-room-body" data-selected={cart.selected || undefined}>
         <div className="el-room-title">
           <h1 className="shop-page-title">{room.title}</h1>
           {room.summary && <p>{room.summary}</p>}
@@ -58,11 +59,11 @@ function Room({ room }: { room: RoomView }) {
         {room.goods.length > 0 && (
           <section aria-label={`${room.title}에 놓인 물건`}>
             <ul className="el-goods">
-              {room.goods.map((good) => (
+              {goods.map((good) => (
                 <GoodRow key={good.id} good={good} cart={cart} />
               ))}
             </ul>
-            {!isMobile && sum}
+            <RoomSum title={room.title} cart={cart} />
           </section>
         )}
         {room.photos.length > 0 && (
@@ -84,7 +85,6 @@ function Room({ room }: { room: RoomView }) {
         <OtherRooms roomId={room.id} />
       </Suspense>
       <ShopFooter />
-      {isMobile && sum}
     </main>
   );
 }

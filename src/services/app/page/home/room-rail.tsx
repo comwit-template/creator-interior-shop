@@ -45,6 +45,7 @@ export function RoomRail({ rooms }: { rooms: RoomView[] }) {
         : away.indexOf(Math.min(...away));
     if (next === index) return;
     setIndex(next);
+    cart.select(null);
     actions.point(null);
   };
 

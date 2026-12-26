@@ -10,7 +10,7 @@ const cell = z.string().trim().max(40);
 export const productDetailSchema = z.object({
   /** 협찬·제휴 표시(예: 광고 · 제품을 받았어요). 상품 이름 옆에 나오고 비우면 나오지 않는다. */
   sponsor: z.string().trim().max(40).default(""),
-  /** 직접 써 본 사람의 말. 상품 이름 가까이에 나오고 비우면 나오지 않는다. */
+  /** 상품 선택에 참고할 정보. 상품 이름 가까이에 나오고 비우면 나오지 않는다. */
   note: z.string().trim().max(400).default(""),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z

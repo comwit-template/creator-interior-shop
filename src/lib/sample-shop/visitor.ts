@@ -98,7 +98,7 @@ export const sampleOrders: CustomerOrdersAPI & {
   },
   async find(id) {
     const order = savedOrders().find((entry) => entry.id === id);
-    if (!order) throw new Error("주문을 찾을 수 없어요.");
+    if (!order) throw new Error("주문을 찾을 수 없습니다.");
     return order;
   },
   async cancel(id) {
@@ -137,7 +137,7 @@ export const sampleOrders: CustomerOrdersAPI & {
         name: "",
         phone: "",
         postalCode: "",
-        address: "견본 주문은 배송하지 않아요.",
+        address: "견본 주문에는 배송지가 필요하지 않습니다.",
         detail: "",
         memo: "",
       },

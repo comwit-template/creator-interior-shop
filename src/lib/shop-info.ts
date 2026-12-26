@@ -2,7 +2,8 @@
 export const shopInfo = {
   name: "Elm Row",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
-  description: "천장에서 내려다본 집. 방 사진 속 물건을 눌러 바로 담으세요.",
+  description:
+    "거실부터 작업실까지, 방 사진에서 가구의 크기와 색상을 비교하고 고른 상품의 합계를 확인하세요.",
   company: "엘름로우",
   owner: "홍길동",
   businessNumber: "000-00-00000",

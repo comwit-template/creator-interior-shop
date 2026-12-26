@@ -32,7 +32,7 @@ export const Sample: Story = {
   parameters: { apiMock: { data: sampleStore } },
 };
 export const TakeFromRoom: Story = {
-  name: "사진에서 누르면 담긴다",
+  name: "사진에서 선택한 뒤 장바구니에 담기",
   parameters: { apiMock: { data: sampleStore } },
   play: async ({ canvasElement }) => {
     const [room] = sampleStore.rooms;
@@ -42,15 +42,19 @@ export const TakeFromRoom: Story = {
       await within(canvasElement).findByRole("region", { name: "방" }),
     );
     await userEvent.click(
-      home.getAllByRole("button", { name: `${good.name} 담기` })[0],
+      home.getAllByRole("button", { name: `${good.name} 정보 보기` })[0],
+    );
+    await expect(cart.setQuantity).not.toHaveBeenCalled();
+    await userEvent.click(
+      await home.findByRole("button", { name: `${good.name} 담기` }),
     );
     await waitFor(() =>
       expect(cart.setQuantity).toHaveBeenCalledWith(good.skus[0].id, 1),
     );
-    await home.findByText(`${room.title}에서 1개`);
-    await expect(canvasElement.querySelector(".el-tag")).toHaveTextContent(
-      good.name,
-    );
+    await home.findByText(`${room.title}에서 담은 1개`);
+    await expect(
+      canvasElement.querySelector(".el-selection"),
+    ).toHaveTextContent(good.name);
   },
 };
 export const ProductsOnly: Story = { name: "방 없음 · 실제 상품" };

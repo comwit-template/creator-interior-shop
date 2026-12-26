@@ -56,7 +56,7 @@ it("puts the rooms first with the goods of the first room, then the products", (
   expect([...new Set(shown.map((match) => match[1]))]).toEqual(
     first.goods.map((good) => good.id),
   );
-  expect(html).toContain(`${first.title} ${first.goods.length}개 전부`);
+  expect(html).toContain(`${first.title} ${first.goods.length}종 각 1개`);
 });
 
 it("leaves out the rooms, banners and introduction when there is nothing to show", () => {

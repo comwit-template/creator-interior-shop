@@ -5,7 +5,6 @@ import { CheckIcon } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import {
   formatMoney,
-  pictured,
   type RoomGood,
   type RoomView,
   type Spot,
@@ -22,16 +21,7 @@ const spotStyle = (spot: Spot, tall: boolean) =>
     "--phone-y": tall ? spot.phoneY : spot.y,
   }) as CSSProperties;
 
-/** 크기와 옵션. 이름 아래에 한 줄로 나온다. */
-export const goodSize = (good: RoomGood) =>
-  [good.size, good.skus.length > 1 && pictured(good)?.optionLabel]
-    .filter(Boolean)
-    .join(" · ");
-
-/**
- * 천장에서 내려다본 방. 사진 속 물건을 누르면 바로 담고 이름표에 이름, 크기, 값이 뜬다.
- * 자리는 관리자에서 사진 위에 찍어 정한다.
- */
+/** 사진의 표시점은 옵션을 열고, 담기는 상품 줄에서만 한다. */
 export function RoomPlan({
   room,
   cart,
@@ -48,20 +38,21 @@ export function RoomPlan({
   first?: boolean;
 }) {
   const { cover, phoneCover, spots } = room;
-  // 휴대폰에서는 이름표가 사진 끝에 한 줄로 붙는다. 다른 자리를 가리지 않는 쪽을 고른다.
-  const heights = spots.map((spot) => (phoneCover ? spot.phoneY : spot.y));
-  const crowded = (near: (y: number) => boolean) => heights.filter(near).length;
-  const atTop = crowded((y) => y > 78) > crowded((y) => y < 20);
   return (
     <div
       className="el-plan"
       data-tall={phoneCover ? "" : undefined}
-      data-tag-top={atTop || undefined}
+
       onPointerLeave={({ pointerType }) =>
         pointerType === "mouse" && onOpen(null)
       }
     >
-      <picture onClick={() => onOpen(null)}>
+      <picture
+        onClick={() => {
+          onOpen(null);
+          cart.select(null);
+        }}
+      >
         {phoneCover && (
           <source
             media="(max-width: 768px)"
@@ -82,23 +73,24 @@ export function RoomPlan({
       </picture>
       {room.spots.map((spot, i) => {
         const good = room.goods[i];
-        const sku = pictured(good);
+        const sku = cart.option(good);
         const taken = cart.taken.has(good.id);
         const shown = open === good.id;
+        const selected = cart.selected === good.id;
         return (
           <div
             key={good.id}
             className="el-spot"
             style={spotStyle(spot, Boolean(phoneCover))}
             data-taken={taken || undefined}
-            data-open={shown || undefined}
+            data-open={shown || selected || undefined}
             data-above={spot.y > 62 || undefined}
           >
             <Button
               variant="plain"
               size="none"
-              aria-pressed={taken}
-              aria-label={`${good.name} ${taken ? text.taken : text.take}`}
+              aria-pressed={selected}
+              aria-label={`${good.name} 정보 보기${taken ? " · 장바구니에 있음" : ""}`}
               onPointerEnter={({ pointerType }) =>
                 pointerType === "mouse" && onOpen(good.id)
               }
@@ -107,12 +99,19 @@ export function RoomPlan({
               }
               onClick={() => {
                 onOpen(good.id);
-                if (!taken && sku && cart.me) void cart.take(sku.id);
+                cart.select(selected ? null : good.id);
               }}
             >
               <i aria-hidden="true">{taken && <CheckIcon />}</i>
             </Button>
-            {shown && <Tag good={good} taken={taken} cart={cart} />}
+            {shown && !selected && (
+              <div className="el-tag" role="status">
+                <Link href={`/products/${good.id}`}>{good.name}</Link>
+                <span>{goodSize(good, sku)}</span>
+                {good.sponsor && <small>{good.sponsor}</small>}
+                <b>{sku ? formatMoney(sku.price) : text.soldOut}</b>
+              </div>
+            )}
           </div>
         );
       })}
@@ -120,30 +119,11 @@ export function RoomPlan({
   );
 }
 
-function Tag({
-  good,
-  taken,
-  cart,
-}: {
-  good: RoomGood;
-  taken: boolean;
-  cart: RoomCart;
-}) {
-  const sku = pictured(good);
-  return (
-    <div className="el-tag" role="status">
-      <Link href={`/products/${good.id}`}>{good.name}</Link>
-      <span>{goodSize(good)}</span>
-      {good.sponsor && <small>{good.sponsor}</small>}
-      <p>
-        <b>{sku ? formatMoney(sku.price) : good.priceLabel}</b>
-        <TakeButton good={good} taken={taken} cart={cart} />
-      </p>
-    </div>
-  );
-}
+export const goodSize = (good: RoomGood, sku?: RoomGood["skus"][number]) =>
+  [good.size, good.skus.length > 1 && sku?.optionLabel]
+    .filter(Boolean)
+    .join(" · ");
 
-/** 담기와 빼기. 이름표, 물건 줄이 함께 쓴다. */
 export function TakeButton({
   good,
   taken,
@@ -153,7 +133,19 @@ export function TakeButton({
   taken: boolean;
   cart: RoomCart;
 }) {
-  const sku = pictured(good);
+  const sku = cart.option(good);
+  if (good.skus.length > 1 && sku)
+    return (
+      <Button
+        variant="plain"
+        size="none"
+        className="el-take"
+        aria-label={good.name + " 옵션 선택"}
+        onClick={() => cart.select(good.id)}
+      >
+        {taken ? "수량·옵션" : "옵션"}
+      </Button>
+    );
   if (!sku && !taken) return <span className="el-take">{text.soldOut}</span>;
   if (!cart.me)
     return (
@@ -166,6 +158,7 @@ export function TakeButton({
       variant="plain"
       size="none"
       className="el-take"
+      disabled={cart.busy}
       data-taken={taken || undefined}
       aria-label={`${good.name} ${taken ? text.drop : text.take}`}
       onClick={() =>

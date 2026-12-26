@@ -20,7 +20,7 @@ export const rooms: SampleRoom[] = [
   {
     id: "living",
     title: "거실",
-    summary: "소파 대신 러그를 깔고 낮게 지내요. 해가 드는 오전이 제일 좋아요.",
+    summary: "폭 120cm의 탁자에 맞춰 러그 크기를 고를 수 있습니다.",
     photos: ["life-read.webp", "life-cushion.webp"],
     spots: [
       ["low-table", 56.4, 43.5, 35.7, 64],
@@ -32,7 +32,8 @@ export const rooms: SampleRoom[] = [
   {
     id: "kitchen",
     title: "부엌",
-    summary: "흰 테이블에 파란 스툴 두 개. 요리하다 앉고, 앉아서 먹어요.",
+    summary:
+      "스툴 좌판은 파랑과 흰색 중에서 고를 수 있습니다. 가격은 한 개 기준입니다.",
     photos: ["life-stool.webp", "life-pour.webp"],
     spots: [
       ["blue-stool", 31.3, 83.2, 17.7, 69.4],
@@ -44,7 +45,7 @@ export const rooms: SampleRoom[] = [
   {
     id: "bedroom",
     title: "침실",
-    summary: "흰 이불 위에 담요 한 장. 색은 발치에만 둬요.",
+    summary: "이불 커버는 퀸과 킹 두 가지입니다. 담요는 따로 고를 수 있습니다.",
     photos: ["life-bed.webp", "life-lamp.webp"],
     spots: [
       ["linen-duvet", 49.3, 46.7, 61, 45],
@@ -56,7 +57,7 @@ export const rooms: SampleRoom[] = [
   {
     id: "studio",
     title: "작업실",
-    summary: "파란 상판에 종이를 펴고 다음 집을 그려요.",
+    summary: "폭 130cm의 책상에 길이 72cm의 펜 트레이를 놓았습니다.",
     photos: ["life-draw.webp", "life-pencil.webp"],
     spots: [
       ["work-desk", 70.5, 47.4, 78.9, 38.5],
